@@ -1,0 +1,117 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ---------------------------------------------------------------------------
+# Interpreters and installers
+# ---------------------------------------------------------------------------
+# This checkout carries a self-contained Python at .python/ (~200 MB with
+# site-packages). It is an environment, not source, and is rebuildable from
+# requirements.txt -- never commit it.
+.python/
+.venv/
+venv/
+env/
+python-embed.zip
+python-installer.exe
+get-pip.py
+
+# Playwright browser downloads
+ms-playwright/
+
+# ---------------------------------------------------------------------------
+# Generated artifacts -- reproducible, so not tracked
+# ---------------------------------------------------------------------------
+# Ignore log CONTENTS rather than the directory: git will not descend into an
+# ignored directory, so a negation below would have no effect otherwise.
+logs/*
+data/statistics.json
+data/hamiltonian.json
+data/markowitz_baseline.json
+data/daily_returns.csv
+data/daily_log_returns.csv
+training/training_summary.json
+training/convergence.png
+training/final_distribution.png
+
+# ---------------------------------------------------------------------------
+# DELIBERATELY TRACKED -- these are inputs or deliverables, not by-products
+# ---------------------------------------------------------------------------
+# data/prices.csv is the FROZEN price snapshot. Reproducibility depends on it:
+# refetching the same historical window does NOT return byte-identical data
+# (see README "Reproducibility"), so this file is an INPUT to the pipeline and
+# must be committed. Everything else in data/ is derived from it.
+!data/prices.csv
+
+# The Phase 8 backtest snapshot is a SECOND frozen input, independent of
+# prices.csv and covering a different window (2021-06..2026-06). Same argument:
+# a re-fetch would silently change every number in docs/backtest.md. Its
+# manifest carries the SHA-256 that backtest/fetch_snapshot.py verifies.
+!data/backtest_prices.csv
+!data/backtest_manifest.json
+
+# Trained circuit parameters and their loss histories are a project
+# deliverable, and the UI loads seed 42 as its pre-trained model.
+!training/trained_seed*.json
+
+# Generated but committed, because the documentation embeds them.
+!docs/figures/
+!docs/figures/*.png
+
+# stability_report.md embeds this one. An ignored file renders locally and
+# shows a broken image on GitHub, which is exactly what happened before the
+# pre-publication audit caught it. If a document embeds a figure, the figure
+# has to be tracked.
+!training/convergence.png
+
+# The sweep aggregate the UI reads for its Section 4 headline. Small, derived,
+# and regenerable via tools/stability_report.py, but committed so a fresh clone
+# shows the reliability result without a 12-minute retrain first.
+!logs/stability_summary.json
+!logs/compare_*.json
+
+# Phase 8 per-fold outcomes and the derived analysis. Same reasoning as the
+# per-arm summaries below: these carry everything docs/backtest.md quotes, so a
+# fresh clone can rebuild the document without re-running the quantum arm
+# (16 training runs, ~8 minutes). backtest_run.log stays ignored -- it is a
+# transient console capture, not a result.
+!logs/backtest_results.json
+!logs/backtest_analysis.json
+
+# ---------------------------------------------------------------------------
+# Experiment arms
+# ---------------------------------------------------------------------------
+# Per-arm PARAMETER files are intermediate: ~270 of them across the sweep, a few
+# MB, and fully regenerable. The per-arm SUMMARY carries every per-seed outcome
+# the comparison report needs, so a fresh clone can rebuild the document without
+# retraining.
+training/arms/*/trained_seed*.json
+!training/arms/*/training_summary.json
+
+# NOTE for whoever ships this: if an arm is ever adopted as the demo's
+# pre-trained model (as training/trained_seed42.json is today), its full run
+# files must be un-ignored here. Otherwise this rule silently strands the
+# parameters the UI depends on.
+
+# ---------------------------------------------------------------------------
+# Editors and OS
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+.ipynb_checkpoints/
+.claude/
